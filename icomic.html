@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>iComic 漫画阅读</title>
+
+  <!-- 样式链接 -->
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="auth.css" />
+</head>
+<body>
+
+  <!-- =================================================================
+  页眉区域 (Header)
+  包含网站标题、搜索栏、功能按钮和用户状态。
+  ================================================================== -->
+  <header>
+    <h1>iComic 漫画馆</h1>
+    
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="搜索漫画名或作者">
+      <button id="searchBtn">搜索</button>
+    </div>
+
+    <nav>
+      <ul class="nav-links">
+        <li>
+          <a href="#" id="openImportBtn" class="btn-import">
+            <!-- 建议为图标创建一个CSS类来控制样式，而不是使用内联样式 -->
+            <span class="material-icons icon-upload">upload</span>
+            导入
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- 用户登录/状态显示区域 (由JS动态填充) -->
+    <div id="user-status"></div>
+  </header>
+
+  <!-- =================================================================
+  主导航栏 (Navigation Bar)
+  用于在不同页面视图之间切换。
+  ================================================================== -->
+  <nav>
+    <ul class="nav-bar">
+      <li><a href="#" class="active" data-page="homePage">首页</a></li>
+      <li><a href="#" data-page="rankPage">排行榜</a></li>
+      <li><a href="#" data-page="categoryPage">分类</a></li>
+      <li><a href="#" data-page="favoritesPage">我的收藏</a></li>
+    </ul>
+  </nav>
+
+  <!-- =================================================================
+  主内容区域 (Main Content)
+  包含所有页面视图。同一时间只显示一个。
+  ================================================================== -->
+
+  <!-- 首页 -->
+  <main id="homePage" class="page-container">
+    <h2>推荐漫画</h2>
+    <ul id="comicList" class="comic-list-container"></ul>
+  </main>
+  
+  <!-- 收藏夹页面 (默认隐藏) -->
+  <main id="favoritesPage" class="page-container" class="hidden">
+    <h2>我的收藏</h2>
+    <ul id="favoritesList" class="comic-list-container"></ul>
+  </main>
+  
+  <!-- 排行榜页面 (默认隐藏) -->
+  <main id="rankPage" class="page-container" class="hidden">
+    <h2>排行榜</h2>
+    <div class="rank-tabs">
+      <button class="rank-tab active" data-rank="hot">热度榜</button>
+      <button class="rank-tab" data-rank="new">新作榜</button>
+    </div>
+    <ul id="rankResults" class="comic-list-container"></ul>
+  </main>
+
+  <!-- 分类页面 (默认隐藏) -->
+  <main id="categoryPage" class="page-container" class="hidden">
+    <h2 class="category-title">按分类浏览</h2>
+    <div class="category-layout">
+      <aside class="category-sidebar">
+        <h3>题材</h3>
+        <div id="categoryTags" class="tags-box"></div>
+        <h3>付费状态</h3>
+        <div id="statusTags" class="tags-box"></div>
+      </aside>
+      <section class="category-content">
+        <ul id="categoryResults" class="comic-list-container"></ul>
+      </section>
+    </div>
+  </main>
+
+  <!-- 专题页面 (默认隐藏) -->
+  <main id="collectionPage" class="page-container" class="hidden">
+    <h2>专题</h2>
+    <div id="collectionContainer"></div>
+  </main>
+
+  <!-- 免费页面 (默认隐藏) -->
+  <main id="freePage" class="page-container" class="hidden">
+    <h2>免费专区</h2>
+    <ul id="freeList" class="comic-list-container"></ul>
+  </main>
+
+  <!-- 搜索结果页面 (默认隐藏) -->
+  <main id="searchPage" class="page-container" class="hidden">
+    <h2 id="searchTitle">搜索结果</h2>
+    <ul id="searchResults" class="comic-list-container"></ul>
+  </main>
+
+  <!-- =================================================================
+  漫画阅读器
+  ================================================================== -->
+  <main id="reader">
+    <div class="reader-header">
+      <div id="readerTitle"></div>
+      <div class="reader-controls">
+        <button id="prevPage">上一页</button>
+        <span id="pageIndicator"></span>
+        <button id="nextPage">下一页</button>
+        <button id="zoomOut">-</button>
+        <button id="zoomDisplay">100%</button> 
+        <button id="zoomIn">+</button>
+        <button id="toggleScrollMode">滚动模式</button>
+        <button id="backHome">返回首页</button>
+      </div>
+    </div>
+    <div id="pageContainer" class="page-container"></div>
+  </main>
+
+  <!-- =================================================================
+  漫画详情弹窗 (Dialog)
+  ================================================================== -->
+  <dialog id="detailDialog" class="detail-dialog">
+    <form method="dialog" class="detail-wrapper">
+      <button class="close-btn" value="cancel" aria-label="关闭">×</button>
+      <section class="detail-header">
+        <img id="detailCover" src="" alt="漫画封面">
+        <div class="detail-meta">
+          <h2 id="detailTitle"></h2>
+          <p>作者：<span id="detailAuthor"></span></p>
+          <p>类型：<span id="detailTags"></span></p>
+          <p>更新时间：<span id="detailUpdate"></span></p>
+          <p>最新话：<span id="detailLatest"></span></p>
+          <!-- 新增/修改：评分和阅读量 -->
+          <p class="detail-stats">
+            <span>评分：<span id="detailRating">--</span> ★</span>
+            <span>阅读量：<span id="detailViewCount">--</span></span>
+          </p>
+          <p id="detailDesc" class="detail-description"></p>
+          <div class="detail-actions">
+            <button type="button" id="readNowBtn" class="btn-primary">开始阅读</button>
+            <button type="button" id="deleteComicBtn">
+              <span class="material-icons">delete_outline</span>
+              删除漫画
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="detail-chapters">
+        <h3>章节列表</h3>
+        <ul id="chapterList" class="chapter-list"></ul>
+      </section>
+
+      <!-- 评论区 -->
+      <section class="detail-reviews">
+        <h3>评论区 (<span id="reviewCount">0</span>)</h3>
+        <!-- 提交评论表单 (仅登录后显示) -->
+        <div id="reviewForm" class="review-form" style="display: none;"> <!-- <form> a <div> -->
+            <h4>发表你的看法</h4>
+            <div class="form-group">
+                <label>评分 (1-10)</label>
+                <div class="star-rating" id="starRating">
+                    <!-- JS 会动态生成星星 -->
+                </div>
+                <input type="hidden" id="ratingInput" name="rating" required>
+            </div>
+            <div class="form-group">
+                <label for="commentInput">评论内容</label>
+                <textarea id="commentInput" name="comment" rows="3" class="form-textarea" placeholder="写下你的评论..."></textarea>
+            </div>
+            <!-- 将按钮 type 改为 "button" 并添加 ID -->
+            <button type="button" id="submitReviewBtn" class="form-button">提交评论</button>
+        </div>
+        <!-- 评论列表 -->
+        <ul id="reviewList" class="review-list">
+          <!-- <li>正在加载评论...</li> -->
+        </ul>
+      </section>
+    </form>
+  </dialog>
+
+  <!-- =================================================================
+  模态框区域 (Modals)
+  包括登录、注册、导入选择、创建漫画和添加章节。
+  ================================================================== -->
+
+  <!-- 登录/注册模态框 -->
+  <div id="authModal" class="modal">
+    <div class="modal-content">
+      <button class="close-btn" aria-label="关闭">&times;</button>
+
+      <!-- 登录表单 -->
+      <form id="loginForm" class="auth-form">
+        <h2>用户登录</h2>
+        <div class="form-group">
+          <label for="loginUser">用户名</label>
+          <input type="text" id="loginUser" name="username" required>
+        </div>
+        <div class="form-group">
+          <label for="loginPass">密码</label>
+          <input type="password" id="loginPass" name="password" required>
+        </div>
+        <button type="submit" class="form-button">登录</button>
+        <p class="form-switch">没有账户？ <a href="#" id="switchToRegister">立即注册</a></p>
+      </form>
+
+      <!-- 注册表单 (默认隐藏) -->
+      <form id="registerForm" class="auth-form hidden">
+        <h2>创建账户</h2>
+        <div class="form-group">
+          <label for="regUser">用户名</label>
+          <input type="text" id="regUser" name="username" required>
+        </div>
+        <div class="form-group">
+          <label for="regPass">密码</label>
+          <input type="password" id="regPass" name="password" required>
+        </div>
+        <button type="submit" class="form-button">注册</button>
+        <p class="form-switch">已有账户？ <a href="#" id="switchToLogin">立即登录</a></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- 导入操作选择模态框 -->
+  <div id="importChoiceModal" class="modal">
+    <div class="modal-content modal-sm text-center">
+      <button class="close-btn" id="closeChoiceModal" aria-label="关闭">&times;</button>
+      <h2>请选择操作</h2>
+      <div class="modal-actions">
+        <button id="openCreateComicBtn" class="form-button btn-half">创建新漫画</button>
+        <button id="openAddChapterBtn" class="form-button btn-half btn-green">添加新章节</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 创建新漫画模态框 -->
+  <div id="importModal" class="modal">
+    <div class="modal-content modal-md">
+      <button class="close-btn" id="closeImportModal" aria-label="关闭">&times;</button>
+      <form id="importForm" class="auth-form">
+        <h2>导入新漫画</h2>
+        <div class="form-group">
+          <label for="importTitle">漫画标题</label>
+          <input type="text" id="importTitle" name="title" required placeholder="例如：海贼王 第100卷">
+        </div>
+        <div class="form-group">
+          <label for="importAuthor">作者</label>
+          <input type="text" id="importAuthor" name="author" required placeholder="例如：尾田荣一郎">
+        </div>
+        <div class="form-group">
+          <label for="importTags">标签 (用逗号分隔)</label>
+          <input type="text" id="importTags" name="tags" placeholder="例如：热血,冒险,奇幻">
+        </div>
+        <div class="form-group">
+          <label for="importDesc">简介</label>
+          <textarea id="importDesc" name="desc" rows="3" class="form-textarea"></textarea>
+        </div>
+        <div class="form-group form-group-inline">
+          <input type="checkbox" id="importIsFree" name="isFree" value="true">
+          <label for="importIsFree">是否免费</label>
+        </div>
+        <div class="form-group">
+          <label for="importFile">漫画封面 (图片文件)</label>
+          <input type="file" id="importFile" name="coverFile" required accept="image/*" class="form-input-file">
+        </div>
+        <p class="form-hint">
+          请上传一张图片作为漫画的封面。章节内容请后续通过“添加新章节”功能上传。
+        </p>
+        <button type="submit" class="form-button">确认创建</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 添加新章节模态框 -->
+  <div id="addChapterModal" class="modal">
+    <div class="modal-content modal-md">
+      <button class="close-btn" id="closeAddChapterModal" aria-label="关闭">&times;</button>
+      <form id="addChapterForm" class="auth-form">
+        <h2>为现有漫画添加新章节</h2>
+        <div class="form-group">
+          <label for="selectComic">选择漫画</label>
+          <select id="selectComic" name="comicId" required class="form-select">
+            <option value="">正在加载漫画列表...</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="chapterNo">章节号</label>
+          <input type="number" id="chapterNo" name="chapterNo" step="0.1" required placeholder="例如: 101 或 101.5">
+        </div>
+        <div class="form-group">
+          <label for="chapterTitle">章节标题</label>
+          <input type="text" id="chapterTitle" name="chapterTitle" required placeholder="例如：新的冒险">
+        </div>
+        <div class="form-group">
+          <label for="chapterFile">章节压缩包 (.zip, .cbz)</label>
+          <input type="file" id="chapterFile" name="comicFile" required accept=".zip,.cbz" class="form-input-file">
+        </div>
+        <button type="submit" class="form-button">确认添加</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =================================================================
+  脚本链接
+  ================================================================== -->
+  <script src="auth.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

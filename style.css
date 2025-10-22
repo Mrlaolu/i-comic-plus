@@ -1,0 +1,968 @@
+/*================================================================
+  #01. 导入 (Imports) & CSS 变量 (Variables)
+================================================================*/
+
+/* 导入 Google 字体 (Poppins) 和 Material Icons 图标 */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+@import url('https://fonts.googleapis.com/icon?family=Material+Icons');
+
+/* 全局颜色和样式变量 */
+:root {
+  --primary: #ff6f91;        /* 主色：珊瑚粉 */
+  --secondary: #ffa931;      /* 辅色：琥珀黄 */
+  --dark: #2c2c2c;
+  --grey: #f0f2f5;
+  --text: #333;
+  --radius: 12px;
+  --shadow: 0 8px 20px -6px rgba(0, 0, 0, .15);
+  --transition: .3s cubic-bezier(.25, .8, .25, 1);
+}
+
+/*================================================================
+  #02. 全局重置与基础样式 (Global Reset & Base)
+================================================================*/
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(120deg, #ffe0e9 0%, #fff8e1 100%) fixed;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+ul, li {
+  list-style: none;
+}
+
+.page-container {
+  padding: 5px 20px;
+}
+
+.page-container h2 {
+  margin-bottom: 10px;
+}
+
+/*================================================================
+  #03. 页眉 (Header) & 导航 (Navigation)
+================================================================*/
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  box-shadow: var(--shadow);
+  position: sticky; /* 固定在顶部 */
+  top: 0;
+  z-index: 1000;
+}
+
+/* 主导航栏容器，添加顶部间距和水平内边距 */
+header + nav {
+  margin-top: 15px; /* 在导航栏上方添加 15px 的空隙 */
+  padding: 0 20px;  /* 同时添加水平内边距，使其与下方内容对齐 */
+}
+
+/* 主导航栏样式 */
+.nav-bar {
+  display: flex;
+  gap: 10px;
+}
+
+header h1 {
+  font-size: 22px;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: 1px;
+}
+
+.search-bar {
+  display: flex;
+  align-items: center;
+}
+
+.search-bar input {
+  width: 220px;
+  height: 36px;
+  padding: 0 14px;
+  border: none;
+  border-radius: var(--radius) 0 0 var(--radius);
+  font-size: 14px;
+}
+
+.search-bar button {
+  height: 36px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: #fff;
+  color: var(--primary);
+  cursor: pointer;
+  font-size: 16px;
+  transition: var(--transition);
+}
+
+.search-bar button:hover {
+  background: var(--secondary);
+  color: #fff;
+}
+
+/* 主导航栏样式 */
+.nav-bar {
+  display: flex;
+  gap: 10px;
+}
+
+/* 导航按钮 - 基础样式 */
+.nav-bar a {
+  display: inline-block;
+  padding: 8px 20px;
+  border-radius: 20px; /* 使用圆角矩形，更有"箱子"的感觉 */
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .2);
+  box-shadow: 0 4px 10px -2px rgba(0, 0, 0, .2);
+  transition: all .25s cubic-bezier(.25, .8, .25, 1);
+}
+
+/* 为每个按钮设置专属颜色 */
+.nav-bar a[data-page="homePage"] {
+  background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%); /* 粉色系 */
+}
+.nav-bar a[data-page="rankPage"] {
+  background: linear-gradient(135deg, #a18cd1, #fbc2eb); /* 紫色系 */
+}
+.nav-bar a[data-page="categoryPage"] {
+  background: linear-gradient(135deg, #84fab0, #8fd3f4); /* 青绿系 */
+}
+.nav-bar a[data-page="collectionPage"] {
+  background: linear-gradient(135deg, #ffecd2, #fcb69f); /* 橙色系 */
+}
+.nav-bar a[data-page="freePage"] {
+  background: linear-gradient(135deg, #6a11cb, #2575fc); /* 蓝紫系 */
+}
+.nav-bar a[data-page="favoritesPage"] {
+  background: linear-gradient(135deg, #f52a8f, #fd0054); /* 蓝绿系 */
+}
+
+/* 悬停与激活状态 */
+.nav-bar a:hover {
+  transform: translateY(-2px); /* 按钮上浮 */
+  box-shadow: 0 6px 16px -2px rgba(0, 0, 0, .3);
+  filter: brightness(1.12); /* 提亮 */
+}
+
+.nav-bar a.active {
+  transform: translateY(0); /* 恢复位置 */
+  filter: brightness(1.15); /* 保持高亮 */
+  box-shadow: 0 2px 8px -1px rgba(0, 0, 0, .25);
+}
+
+/*================================================================
+  #04. 漫画卡片 (Comic Card)
+================================================================*/
+
+.comic-list-container {
+  display: flex;
+  flex-wrap: wrap;
+  margin: -10px; /* 用于抵消子项的 margin */
+}
+
+.comic-item {
+  flex: 0 0 calc(25% - 20px);
+  margin: 10px;
+  background: #fff;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: var(--transition);
+  position: relative;
+}
+
+.comic-item:hover {
+  transform: translateY(-6px) scale(1.02);
+}
+
+.cover-box {
+  position: relative;
+  width: 100%;
+  padding-top: 140%; /* 维持封面的高宽比 (10:14) */
+  overflow: hidden;
+}
+
+.cover-box img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* 保证图片不变形地铺满容器 */
+  transition: var(--transition);
+}
+
+.comic-item:hover .cover-box img {
+  transform: scale(1.05);
+}
+
+/* 卡片角标 (免费/付费) */
+.badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: var(--radius);
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  backdrop-filter: blur(4px); /* 毛玻璃效果 */
+  z-index: 2;
+}
+
+.badge.free { background: rgba(76, 175, 80, .85); }
+.badge.paid { background: rgba(244, 67, 54, .85); }
+
+/* 卡片文字 */
+.comic-title {
+  padding: 10px 12px 4px;
+  font-size: 15px;
+  font-weight: 600;
+  /* 实现最多显示两行的文字截断效果 */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.comic-author {
+  padding: 0 12px 12px;
+  font-size: 12px;
+  color: #777;
+}
+
+/* 收藏按钮 */
+.favorite-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.4);
+  color: #fff;
+  font-size: 18px;
+  line-height: 32px; /* 垂直居中图标 */
+  text-align: center;
+  cursor: pointer;
+  transition: all .2s ease;
+  z-index: 2; /* 确保在封面图片和流光效果上层 */
+}
+
+.favorite-btn:hover {
+  transform: scale(1.1);
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.favorite-btn.favorited {
+  background: var(--primary);
+  text-shadow: 0 0 4px rgba(0, 0, 0, .4);
+}
+
+/* ----- 排行榜数字样式 ----- */
+.book-index {
+  position: absolute;
+  top: -4px; /* 稍微向上突出一点 */
+  left: 12px;
+  width: 40px;  /* 绶带宽度 */
+  height: 48px; /* 绶带高度 */
+  background: var(--primary);
+  color: white;
+  z-index: 3; /* 确保在封面和收藏按钮之上 */
+  
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  font-size: 20px;
+  font-weight: 600;
+  
+  /* 使用 clip-path 创建绶带形状 */
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  
+  /* 添加阴影增加立体感 */
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* 为前三名设置金、银、铜牌颜色 */
+.comic-item:nth-child(1) .book-index {
+  background: linear-gradient(135deg, #ffd700, #f0c700); /* 金色 */
+}
+.comic-item:nth-child(2) .book-index {
+  background: linear-gradient(135deg, #e0e0e0, #b8b8b8); /* 银色 */
+}
+.comic-item:nth-child(3) .book-index {
+  background: linear-gradient(135deg, #d9a771, #b08d57); /* 铜色 */
+}
+
+/* 当漫画卡片有排名时，把“免费/付费”角标向下移动，防止重叠 */
+.comic-item.is-ranked .badge {
+  top: 55px;
+}
+
+/*================================================================
+  #05. 页面组件 (Page Components)
+================================================================*/
+
+/* ----- 排行榜 ----- */
+.rank-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.rank-tab {
+  padding: 8px 16px;
+  border: 2px solid var(--primary);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--primary);
+  cursor: pointer;
+  font-weight: 600;
+  transition: var(--transition);
+}
+
+.rank-tab.active,
+.rank-tab:hover {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* ----- 分类页 ----- */
+.category-layout {
+  display: flex;
+  gap: 20px;
+}
+
+.category-sidebar {
+  flex: 0 0 200px; /* 固定宽度，不伸缩 */
+  padding: 16px;
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.category-content {
+  flex: 1; /* 占据剩余空间 */
+}
+
+.category-sidebar h3 {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+#categoryTags button,
+#statusTags button {
+  margin: 4px;
+  padding: 6px 12px;
+  border: 1.5px solid var(--primary);
+  border-radius: 20px;
+  background: #fff;
+  color: var(--primary);
+  font-size: 13px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+#categoryTags button.active,
+#statusTags button.active {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* ----- 专题页 ----- */
+.booklist-item {
+  padding: 14px;
+  margin-bottom: 20px;
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.booklist-title {
+  margin-bottom: 10px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+
+/*================================================================
+  #06. 漫画阅读器 (Reader)
+================================================================*/
+
+#reader {
+  display: none; /* 默认隐藏，由 JS 控制显示 */
+  flex-direction: column;
+  position: fixed;
+  inset: 0; /* 等同于 top:0; right:0; bottom:0; left:0; */
+  background: rgba(0, 0, 0, 0.85);
+  color: #fff;
+  user-select: none; /* 防止拖动图片时选中文字 */
+  z-index: 2000;
+}
+
+.reader-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0; /* 防止头部在 flex 布局中被压缩 */
+  padding: 10px 20px;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(6px);
+}
+
+.reader-controls button {
+  margin: 0 4px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  transition: var(--transition);
+}
+
+.reader-controls button:hover {
+  background: var(--secondary);
+}
+
+#zoomDisplay {
+  min-width: 60px;
+  text-align: center;
+}
+
+/* 图片容器，作为视窗 */
+#pageContainer {
+  flex: 1; /* 占据剩余的所有空间 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden; /* 核心：超出此容器的图片部分将被隐藏 */
+  position: relative;
+}
+
+/* 图片的包装层，用于缩放和拖动 */
+#imageWrapper {
+  position: absolute; /* 使 transform 生效 */
+  transform-origin: center; /* 以中心点为原点进行缩放 */
+  /* transition: transform 0.2s cubic-bezier(0.25, 0.8, 0.25, 1); */
+}
+
+#imageWrapper.pannable { cursor: grab; }
+#imageWrapper.grabbing { cursor: grabbing; }
+
+#imageWrapper img {
+  display: block; /* 移除图片下方的微小空隙 */
+  max-width: none;  /* 允许图片原始尺寸超出容器 */
+  max-height: none;
+}
+
+/* ----- 阅读器滚动模式 ----- */
+#reader.scroll-mode #pageContainer {
+  display: block; /* 切换为块级布局以启用原生滚动 */
+  overflow-y: auto;
+  padding: 20px;
+  text-align: center;
+}
+
+#reader.scroll-mode .scroll-page {
+  display: block; /* 关键：确保图片独占一行，实现垂直排列 */
+  width: 100%;
+  max-width: 800px; /* 默认最大宽度，优化阅读体验 */
+  height: auto;
+  margin: 0 auto 15px; /* 水平居中并添加图片间的垂直间距 */
+  transition: max-width 0.2s ease-in-out; /* 为缩放添加平滑过渡效果 */
+}
+
+/* 滚动模式下隐藏不需要的控件 */
+#reader.scroll-mode #pageIndicator {
+  display: none;
+}
+
+/*================================================================
+  #07. 详情弹窗 (Detail Dialog)
+================================================================*/
+
+.detail-dialog {
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  max-width: 720px;
+  width: 90%;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .35);
+  /* 解决 dialog 初始位置问题 */
+  position: fixed;
+  inset: 0;
+  margin: auto;
+}
+
+/* 弹窗背景遮罩 */
+.detail-dialog::backdrop {
+  background: rgba(0, 0, 0, .55);
+}
+
+.detail-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px 24px;
+  max-height: 90vh; /* 最大高度为视窗高度的90% */
+  overflow-y: auto; /* 内容超出时，垂直方向出现滚动条 */
+}
+
+.detail-header {
+  display: flex;
+  gap: 20px;
+}
+
+.detail-header img {
+  width: 180px;
+  height: 240px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.detail-meta { flex: 1; }
+.detail-meta h2 { margin-bottom: 10px; }
+.detail-meta p { margin: 4px 0; font-size: 14px; }
+
+.detail-actions {
+  display: flex;
+  align-items: center;
+  margin-top: 15px;
+}
+
+/* 章节列表 */
+.chapter-list {
+  display: grid;
+  gap: 6px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.chapter-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: #f6f7fb;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+/* 包裹按钮的容器，让它们对齐 */
+.chapter-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chapter-list button {
+  padding: 4px 10px;
+  border: none;
+  border-radius: 4px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* 删除按钮的专属样式 */
+.btn-delete-chapter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px; /* 调整内边距以适应小空间 */
+  border: 1.5px solid #e53e3e;
+  border-radius: 6px;
+  background-color: transparent;
+  color: #e53e3e;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.btn-delete-chapter:hover {
+  background-color: #e53e3e;
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+/* 确保图标大小合适且居中 */
+.btn-delete-chapter .material-icons {
+  font-size: 18px; /* 尺寸比漫画删除按钮的图标稍小 */
+  display: block; /* 解决可能的垂直对齐问题 */
+}
+
+/*================================================================
+  #08. 组件 (Components) - 按钮
+================================================================*/
+
+/* ----- 主按钮 ----- */
+.btn-primary {
+  padding: 8px 20px;
+  border: none;
+  border-radius: 6px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.btn-primary:hover {
+  filter: brightness(1.1);
+}
+
+/* ----- 导入按钮 (渐变) ----- */
+.btn-import {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 20px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+  box-shadow: 0 4px 12px -2px rgba(250, 128, 150, .45);
+  transition: all .25s cubic-bezier(.25, .8, .25, 1);
+}
+.btn-import:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px -2px rgba(250, 128, 150, .6);
+}
+
+/* ----- 删除按钮 (幽灵) ----- */
+#deleteComicBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 10px;
+  padding: 5px 8px;
+  border: 1.5px solid #e53e3e;
+  border-radius: 6px;
+  background-color: transparent;
+  color: #e53e3e;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+#deleteComicBtn:hover {
+  background-color: #e53e3e;
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px -3px rgba(200, 50, 50, 0.4);
+}
+#deleteComicBtn .material-icons {
+  font-size: 20px;
+}
+
+/* ----- 关闭按钮 ----- */
+.close-btn {
+  align-self: flex-end; /* 在 flex 容器中对齐到末尾 */
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+}
+.close-btn:focus {
+  outline: none; /* 移除默认的蓝色轮廓 */
+}
+
+/*================================================================
+  #09. 模态框 (Modal) & 表单 (Forms)
+================================================================*/
+
+/* ----- 模态框通用 ----- */
+.modal-content.modal-sm { max-width: 400px; }
+.modal-content.modal-md { max-width: 500px; }
+
+.modal-actions {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 20px;
+}
+.btn-half { width: 45%; }
+.btn-green { background-color: #28a745; }
+.btn-green:hover { background-color: #218838; }
+
+/* ----- 表单元素 ----- */
+.form-textarea {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  box-sizing: border-box;
+  resize: vertical; /* 允许用户垂直调整大小 */
+}
+
+.form-group-inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.form-group-inline label { margin-bottom: 0; }
+.form-group-inline input[type="checkbox"] { width: auto; }
+
+.form-input-file,
+.form-select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.form-hint {
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 15px;
+}
+
+
+/*================================================================
+  #10. 动画 (Animations) & 特效 (Effects)
+================================================================*/
+
+/* ----- 悬浮流光效果 ----- */
+.cover-box::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    45deg,
+    transparent 30%,
+    rgba(255, 255, 255, .4) 50%,
+    transparent 70%
+  );
+  transform: rotate(45deg) translateX(-150%);
+  transition: transform .8s;
+}
+
+.comic-item:hover .cover-box::after {
+  transform: rotate(45deg) translateX(150%);
+}
+
+/* ----- 移除卡片动画 ----- */
+@keyframes shrink-fade-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+.comic-item.removing {
+  animation: shrink-fade-out 0.4s ease-out forwards;
+}
+
+/*================================================================
+  #11. 通用工具类 (Utilities)
+================================================================*/
+
+.hidden { display: none; }
+.text-center { text-align: center; }
+
+.icon-upload {
+  font-size: 18px;
+  vertical-align: middle;
+}
+
+.detail-description {
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+/*================================================================
+  #12. 响应式布局 (Responsive)
+================================================================*/
+
+/* 平板设备 (小于 1200px) - 每行 3 个 */
+@media (max-width: 1199px) {
+  .comic-item {
+    flex: 0 0 calc(33.33% - 20px);
+  }
+}
+
+/* 小型平板和大型手机 (小于 768px) - 每行 2 个 */
+@media (max-width: 767px) {
+  header {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .search-bar input {
+    width: 180px;
+  }
+  .comic-item {
+    flex: 0 0 calc(50% - 20px);
+  }
+}
+
+/* 手机 (小于 480px) - 每行 1 个 */
+@media (max-width: 479px) {
+  .comic-item {
+    flex: 0 0 100%;
+  }
+}
+
+/*================================================================
+  #13. 评论区样式
+================================================================*/
+.detail-stats {
+  display: flex;
+  gap: 16px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.detail-reviews {
+  border-top: 1px solid #eee;
+  padding-top: 15px;
+}
+
+.review-form {
+  margin-top: 10px;
+  padding: 16px;
+  background-color: #f9fafb;
+  border-radius: var(--radius);
+  border: 1px solid #e5e7eb;
+}
+
+.review-form h4 {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+.review-list {
+  margin-top: 20px;
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 10px;
+}
+
+.review-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.review-item:last-child {
+  border-bottom: none;
+}
+
+.review-avatar {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: var(--primary);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.review-content {
+  flex-grow: 1;
+}
+
+.review-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.review-user {
+  font-weight: 600;
+  font-size: 15px;
+}
+.review-user .review-rating {
+  font-size: 13px;
+  margin-left: 8px;
+  color: var(--secondary);
+}
+
+.review-date {
+  font-size: 12px;
+  color: #888;
+}
+
+.review-text {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #444;
+}
+
+.btn-delete-review {
+  background: none;
+  border: none;
+  color: #aaa;
+  cursor: pointer;
+  padding: 4px;
+}
+.btn-delete-review:hover {
+  color: #e53e3e;
+}
+.btn-delete-review .material-icons {
+  font-size: 18px;
+}
+
+/* 打分星星样式 */
+.star-rating {
+  display: flex;
+  direction: rtl; /* 让星星从右向左排列，以配合悬停效果 */
+  justify-content: flex-end; /* 让整个星星组靠左对齐 */
+  font-size: 28px;
+}
+
+.star-rating span {
+  color: #ddd; /* 未选中状态的颜色 */
+  cursor: pointer;
+  transition: color 0.2s ease-in-out;
+}
+
+/* 悬停效果：当鼠标悬停在某个星星上时，它自己和它左边的所有星星都会变色 */
+.star-rating span:hover,
+.star-rating span:hover ~ span {
+  color: #ffc107;
+}
+
+/* 选中后的固定状态：只有带 .selected 类的星星才会永久变色 */
+/* 这个规则的优先级会正确覆盖掉悬停效果 */
+.star-rating span.selected {
+  color: #ffc107;
+}
